@@ -27,8 +27,8 @@ streamlit run app.py
 L'application s'ouvre sur http://localhost:8501. Arrêt : `Ctrl+C`.
 
 ## État actuel
-`simulation.py` et `optimization.py` sont provisoires : les messages
-« non intégré » sont normaux.
+La simulation et l'optimisation sont intégrées. L'optimisation reste à
+valider et l'étude paramétrique à faire.
 
 ## Ajouter vos fichiers
 1. `git pull` avant de commencer.

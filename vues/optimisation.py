@@ -20,6 +20,12 @@ r1, r2 = p["r1_mm"], p["r2_mm"]
 st.write(f"R1 = {r1:g} mm, R2 = {r2:g} mm, bande 9,5 à 10 GHz, "
          "longueur recherchée entre 5 et 100 mm.")
 
+st.info("Critère : la transition la plus courte dont le pire S11 sur la "
+        "bande est ≤ -20 dB (profils linéaire, exponentiel et cosinus, "
+        "pas de 1 mm). Une transition plus longue peut réfléchir moins. "
+        "Si aucune n'atteint l'objectif, celle au pire S11 le plus faible "
+        "est retenue.")
+
 if st.button("Lancer l'optimisation", type="primary"):
     try:
         with st.spinner("Optimisation en cours..."):
@@ -37,7 +43,7 @@ res = p["optim"][2]
 profil, longueur = res["best_profile"], res["best_length_mm"]
 
 afficher_cartes({
-    "Meilleur profil": NOMS.get(profil, profil),
+    "Profil retenu": NOMS.get(profil, profil),
     "Longueur (mm)": "—" if profil == "brusque" else f"{longueur:.2f}",
     "Pire S11 (dB)": f"{res['worst_S11_dB']:.2f}",
     "S21 minimal (dB)": f"{res['min_S21_dB']:.2f}",

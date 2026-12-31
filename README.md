@@ -4,7 +4,10 @@ Mini-projet réalisé en filière GSR par un groupe de 4 étudiants.
 Application Web interactive pour étudier la transmission entre deux guides
 d'ondes circulaires en mode TE11.
 
-> **État du projet :** simulation intégrée, optimisation provisoire à valider.
+Université : ENSA Tanger. Encadrant : EL MAMOUNI Anass.
+
+> **État du projet :** simulation et application intégrées, optimisation à
+> valider, étude paramétrique à faire.
 
 ## 1. Contexte et objectifs
 Un changement de rayon entre deux guides crée une discontinuité qui réfléchit
@@ -50,20 +53,21 @@ Sur la bande 9,5 à 10 GHz, seul le mode TE11 se propage dans les deux guides.
 | Personne 4 : AGOURI SOUHAIL | Application Web, 3D, intégration | `app.py`, `vues/`, `composants/`, `visualization.py` |
 
 ## 5. Structure du projet
+## 5. Structure du projet
 ```
-projet4_guides/
 ├── .streamlit/config.toml    Thème de l'application
 ├── app.py                    Point d'entrée et navigation
 ├── vues/                     Pages de l'application
 ├── composants/               Barre latérale et cartes
-├── assets/                   Images
 ├── visualization.py          Visualisation 3D
-├── physics.py                Calculs physiques (à venir)
-├── transitions.py            Profils et matrices ABCD (à venir)
-├── simulation.py             Moteur de simulation (à venir)
-├── test_physics.py           Tests (à venir)
-├── parametric_study.py       Étude paramétrique (à venir)
-├── optimization.py           Optimisation (à venir)
+├── champs.py                 Champ électrique TE11
+├── physics.py                Calculs physiques
+├── transitions.py            Profils de transition
+├── simulation.py             Paramètres S (matrices ABCD)
+├── plots.py                  Graphiques et export CSV
+├── optimization.py           Optimisation (à valider)
+├── parametric_study.py       Étude paramétrique (à faire)
+├── test_*.py                 Tests
 ├── requirements.txt          Bibliothèques
 └── README.md
 ```
@@ -131,4 +135,17 @@ Retour : `best_profile`, `best_length_mm`, `worst_S11_dB`,
 - Vérification sur une grille de fréquences plus dense.
 
 ## 12. Résultats
-À compléter après intégration des simulations et de l'optimisation.
+Pire S11 sur la bande 9,5 à 10 GHz, longueur de 30 mm, 100 sections :
+
+| Transition | Pire S11 |
+|---|---|
+| Brusque | -15,16 dB |
+| Linéaire | -27,45 dB |
+| Exponentielle | -27,87 dB |
+| Cosinus | -21,67 dB |
+
+Transition la plus courte respectant -20 dB : exponentielle, 20 mm
+(pire S11 = -20,45 dB, S21 minimal = -0,04 dB).
+
+Ces valeurs viennent du modèle monomode : les modes évanescents sont
+négligés.

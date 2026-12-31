@@ -21,8 +21,10 @@ def afficher_barre_laterale():
     with st.sidebar:
         st.header("Paramètres")
         st.slider("Fréquence (GHz)", 9.5, 10.0, step=0.01, key="f_GHz")
-        st.number_input("Rayon R1 (mm)", 5.0, 20.0, step=0.1, key="r1_mm")
-        st.number_input("Rayon R2 (mm)", 5.0, 20.0, step=0.1, key="r2_mm")
+        st.number_input("Rayon R1 (mm)", 9.3, 11.4, step=0.1, key="r1_mm")
+        st.number_input("Rayon R2 (mm)", 9.3, 11.4, step=0.1, key="r2_mm")
+        st.caption("Limites : 9,3 à 11,4 mm, pour rester monomode "
+                   "de 9,5 à 10 GHz.")
         st.selectbox("Type de transition", list(NOMS),
                      format_func=NOMS.get, key="profile")
         st.slider("Longueur (mm)", 5.0, 100.0, step=1.0, key="length_mm",
