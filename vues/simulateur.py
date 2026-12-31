@@ -1,45 +1,41 @@
 import numpy as np
 import streamlit as st
-from composants.cartes import afficher_cartes
+from composants.barre_laterale import NOMS
 
 st.title("Simulateur")
-
-p = st.session_state  # paramètres de la barre latérale
-
-# Valeurs affichées tant qu'il n'y a pas de résultat
-s11 = s21 = p_ref = p_trans = "—"
+p = st.session_state
+st.caption(f"Transition {NOMS[p['profile']].lower()}, à {p['f_GHz']:.2f} GHz")
 
 try:
-    from simulation import simulate  # moteur de la personne 2
-except ImportError as erreur:
-    st.warning("Moteur de simulation non intégré : aucun résultat affiché.")
-    st.caption(f"Détail : {erreur}")
-else:
-    try:
-        res = simulate(np.array([p["f_GHz"]]), p["r1_mm"], p["r2_mm"],
-                       p["length_mm"], p["profile"],
-                       n_sections=p["n_sections"])
+    from simulation import simulate
+    res = simulate(np.array([p["f_GHz"]]), p["r1_mm"], p["r2_mm"],
+                   p["length_mm"], p["profile"],
+                   n_sections=p["n_sections"])
 
-        def valeur(cle):
-            return np.atleast_1d(res[cle])[0]
+    def valeur(cle):
+        return np.atleast_1d(res[cle])[0]
 
-        s11 = f"{valeur('S11_dB'):.2f}"
-        s21 = f"{valeur('S21_dB'):.2f}"
-        p_ref = f"{100 * valeur('P_ref'):.2f} %"
-        p_trans = f"{100 * valeur('P_trans'):.2f} %"
+    if not valeur("valid"):
+        st.warning("Modèle monomode non valide pour ces paramètres : "
+                   "ne pas interpréter ces résultats.")
+    elif valeur("S11_dB") <= -20:
+        st.success("Objectif S11 ≤ -20 dB atteint à cette fréquence.")
+    else:
+        st.error("Objectif S11 ≤ -20 dB non atteint. Essayez une autre "
+                 "longueur ou un autre profil.")
 
-        if valeur("valid"):
-            st.success("Modèle monomode valide.")
-        else:
-            st.warning("Modèle monomode non valide pour ces paramètres : "
-                       "ne pas interpréter ces résultats.")
-    except Exception as erreur:
-        st.error(f"Erreur pendant la simulation : {erreur}")
-
-afficher_cartes({"S11 (dB)": s11, "S21 (dB)": s21,
-                 "Puissance réfléchie": p_ref,
-                 "Puissance transmise": p_trans})
-
+    c1, c2 = st.columns(2)
+    c1.metric("Réflexion S11", f"{valeur('S11_dB'):.2f} dB", border=True,
+              help="Plus la valeur est basse, mieux c'est.")
+    c2.metric("Transmission S21", f"{valeur('S21_dB'):.2f} dB", border=True,
+              help="Idéalement proche de 0 dB.")
+    c1.metric("Puissance réfléchie", f"{100 * valeur('P_ref'):.2f} %",
+              border=True)
+    c2.metric("Puissance transmise", f"{100 * valeur('P_trans'):.2f} %",
+              border=True)
+except Exception as erreur:
+    st.error(f"Erreur pendant la simulation : {erreur}")
+    
 st.subheader("Grandeurs modales")
 
 try:

@@ -33,15 +33,20 @@ def calculer(profil=None, r2=None, longueur=None):
 def tracer(x, courbes, titre_x, titre_y, seuil=False, marqueur=None):
     fig = go.Figure()
     for nom, y in courbes.items():
-        fig.add_scatter(x=x, y=y, name=nom, mode="lines")
+        fig.add_scatter(x=x, y=y, name=nom, mode="lines",
+                        line=dict(width=2.5))
     if seuil:
-        fig.add_hline(y=-20, line_dash="dash", line_color="orange",
-                      annotation_text="Objectif provisoire -20 dB")
+        fig.add_hline(y=-20, line_dash="dash", line_color="#F87171",
+                      annotation_text="Objectif -20 dB")
     if marqueur is not None:
-        fig.add_vline(x=marqueur, line_dash="dot", line_color="white")
-    fig.update_layout(xaxis_title=titre_x, yaxis_title=titre_y)
+        fig.add_vline(x=marqueur, line_dash="dot", line_color="gray")
+    fig.update_layout(
+        height=420, hovermode="x unified",
+        xaxis_title=titre_x, yaxis_title=titre_y,
+        legend=dict(orientation="h", y=1.02, yanchor="bottom", x=0),
+        margin=dict(l=10, r=10, t=40, b=10))
+    fig.update_yaxes(hoverformat=".2f")
     st.plotly_chart(fig)
-
 
 def tracer_f(courbes, titre_y, seuil=False):
     tracer(F, courbes, "Fréquence (GHz)", titre_y, seuil, p["f_GHz"])
@@ -53,8 +58,14 @@ try:
     res = calculer()
 
     with onglets[0]:
-        tracer_f({"S11": res["S11_dB"]}, "S11 (dB)", seuil=True)
-        tracer_f({"S21": res["S21_dB"]}, "S21 (dB)")
+        gauche, droite = st.columns(2)
+        with gauche:
+            st.markdown("**Réflexion S11**")
+            tracer_f({"S11": res["S11_dB"]}, "S11 (dB)", seuil=True)
+        with droite:
+            st.markdown("**Transmission S21**")
+            tracer_f({"S21": res["S21_dB"]}, "S21 (dB)")
+        st.caption("La ligne verticale indique la fréquence choisie.")
 
     with onglets[1]:
         tracer_f({"Réfléchie": 100 * res["P_ref"],

@@ -40,19 +40,35 @@ if "optim" not in p or p["optim"][:2] != (r1, r2):
     st.stop()
 
 res = p["optim"][2]
-profil, longueur = res["best_profile"], res["best_length_mm"]
+choix = res["compact"] or res["best"]
+profil, longueur = choix["profile"], choix["length_mm"]
 
 afficher_cartes({
     "Profil retenu": NOMS.get(profil, profil),
     "Longueur (mm)": "—" if profil == "brusque" else f"{longueur:.2f}",
-    "Pire S11 (dB)": f"{res['worst_S11_dB']:.2f}",
-    "S21 minimal (dB)": f"{res['min_S21_dB']:.2f}",
+    "Pire S11 (dB)": f"{choix['worst_S11_dB']:.2f}",
+    "S21 minimal (dB)": f"{choix['min_S21_dB']:.2f}",
 })
+
+meilleur = res["best"]
+st.caption(f"Réflexion la plus faible trouvée : "
+           f"{NOMS[meilleur['profile']].lower()}, "
+           f"{meilleur['length_mm']:.2f} mm, "
+           f"{meilleur['worst_S11_dB']:.2f} dB.")
 
 if res["target_met"]:
     st.success("Objectif provisoire S11 ≤ -20 dB respecté.")
 else:
     st.error("Objectif provisoire S11 ≤ -20 dB non respecté.")
+
+def appliquer(profil, longueur):
+    st.session_state["profile"] = profil
+    if profil != "brusque":
+        st.session_state["length_mm"] = float(longueur)
+
+
+st.button("Appliquer au simulateur", icon=":material/check:",
+          on_click=appliquer, args=(profil, longueur))
 
 st.subheader("Avant et après optimisation")
 F = np.linspace(9.5, 10.0, 501)
