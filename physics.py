@@ -2,11 +2,16 @@ import numpy as np
 from scipy.constants import c, mu_0
 from scipy.special import jnp_zeros, jn_zeros
 
+# Zéros de Bessel : calculés une seule fois
+X11 = jnp_zeros(1, 1)[0]  # TE11
+X01 = jn_zeros(0, 1)[0]   # TM01
+X21 = jnp_zeros(2, 1)[0]  # TE21
+
 
 def cutoff_frequency(radius):
-    x11 = jnp_zeros(1, 1)[0]
-    fc = (x11 * c) / (2 * np.pi * radius)
-    return fc
+    return (X11 * c) / (2 * np.pi * radius)
+
+
 def wavelength(f):
     return c / f
 
@@ -26,18 +31,20 @@ def guided_wavelength(f, radius):
 
 def impedance_te(f, radius):
     return (2 * np.pi * f * mu_0) / beta(f, radius)
+
+
 def cutoff_tm01(radius):
-    x01 = jn_zeros(0, 1)[0]
-    return (x01 * c) / (2 * np.pi * radius)
+    return (X01 * c) / (2 * np.pi * radius)
 
 
 def cutoff_te21(radius):
-    x21 = jnp_zeros(2, 1)[0]
-    return (x21 * c) / (2 * np.pi * radius)
+    return (X21 * c) / (2 * np.pi * radius)
 
 
 def is_monimode(f, radius):
     return cutoff_frequency(radius) < f < cutoff_tm01(radius)
+
+
 if __name__ == "__main__":
     R1 = 10e-3
     R2 = 11e-3

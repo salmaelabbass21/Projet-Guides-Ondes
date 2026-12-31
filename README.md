@@ -4,8 +4,7 @@ Mini-projet réalisé en filière GSR par un groupe de 4 étudiants.
 Application Web interactive pour étudier la transmission entre deux guides
 d'ondes circulaires en mode TE11.
 
-> **État du projet :** en cours de développement. Les résultats de simulation
-> et d'optimisation ne sont pas encore intégrés.
+> **État du projet :** simulation intégrée, optimisation provisoire à valider.
 
 ## 1. Contexte et objectifs
 Un changement de rayon entre deux guides crée une discontinuité qui réfléchit
@@ -45,10 +44,10 @@ Sur la bande 9,5 à 10 GHz, seul le mode TE11 se propage dans les deux guides.
 
 | Membre | Rôle | Livrables |
 |---|---|---|
-| Personne 1 : *Nom* | Étude théorique | Équations, hypothèses, références |
-| Personne 2 : *Nom* | Modélisation et simulation | `physics.py`, `transitions.py`, `simulation.py`, `test_physics.py` |
-| Personne 3 : *Nom* | Optimisation et analyse | `parametric_study.py`, `optimization.py` |
-| Personne 4 : *Nom* | Application Web, 3D, intégration | `app.py`, `vues/`, `composants/`, `visualization.py` |
+| Personne 1 : ISBAI MOHAMED | Étude théorique | Équations, hypothèses, références |
+| Personne 2 : EL ABBASS SALMA | Modélisation et simulation | `physics.py`, `transitions.py`, `simulation.py`, `test_physics.py` |
+| Personne 3 : HAMADI MERYEM | Optimisation et analyse | `parametric_study.py`, `optimization.py` |
+| Personne 4 : AGOURI SOUHAIL | Application Web, 3D, intégration | `app.py`, `vues/`, `composants/`, `visualization.py` |
 
 ## 5. Structure du projet
 ```

@@ -2,13 +2,13 @@ import plotly.graph_objects as go
 import streamlit as st
 
 # À remplacer par vos informations
-UNIVERSITE = "Nom de l'université"
-PROFESSEUR = "Nom du professeur"
+UNIVERSITE = "ENSA Tanger"
+PROFESSEUR = "EL MAMOUNI Anass"
 EQUIPE = [
-    ("Nom 1", "Étude théorique"),
-    ("Nom 2", "Modélisation et simulation"),
-    ("Nom 3", "Optimisation et analyse"),
-    ("Nom 4", "Application Web et intégration"),
+    ("ISBAI MOHAMED", "Étude théorique"),
+    ("EL ABBASS SALMA", "Modélisation et simulation"),
+    ("HAMADI MERYEM", "Optimisation et analyse"),
+    ("AGOURI SOUHAIL", "Application Web et intégration"),
 ]
 
 

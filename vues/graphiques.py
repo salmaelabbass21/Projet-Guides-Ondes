@@ -16,15 +16,19 @@ p = st.session_state
 F = np.linspace(9.5, 10.0, 101)  # bande étudiée
 
 
+@st.cache_data(show_spinner="Calcul en cours...")
+def lancer(r1, r2, longueur, profil, n):
+    return simulate(F, r1, r2, longueur, profil, n_sections=n)
+
+
 def calculer(profil=None, r2=None, longueur=None):
     """Simule sur la bande ; les points non valides sont masqués."""
-    res = simulate(F, p["r1_mm"],
-                   p["r2_mm"] if r2 is None else r2,
-                   p["length_mm"] if longueur is None else longueur,
-                   profil or p["profile"], n_sections=p["n_sections"])
+    res = lancer(p["r1_mm"],
+                 p["r2_mm"] if r2 is None else r2,
+                 p["length_mm"] if longueur is None else longueur,
+                 profil or p["profile"], p["n_sections"])
     cles = ["S11_dB", "S21_dB", "P_ref", "P_trans"]
     return {c: np.where(res["valid"], res[c], np.nan) for c in cles}
-
 
 def tracer(x, courbes, titre_x, titre_y, seuil=False, marqueur=None):
     fig = go.Figure()

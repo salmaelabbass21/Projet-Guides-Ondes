@@ -1,27 +1,26 @@
 import numpy as np
 import plotly.graph_objects as go
 
+from transitions import (linear_transition, exponential_transition,
+                         cosine_transition)
+
 GUIDE = 20.0  # longueur dessinée de chaque guide (mm)
 
 
 def profil_rayon(r1, r2, longueur, profil):
-    """Retourne z et r(z). Formules PROVISOIRES, pour le dessin seulement :
-    à remplacer par la fonction de la personne 2."""
+    """Retourne z et r(z) en mm, avec les profils de transitions.py."""
     if profil == "brusque":
         return (np.array([-GUIDE, 0, 0, GUIDE]),
                 np.array([r1, r1, r2, r2]))
-    t = np.linspace(0, 1, 60)
-    if profil == "lineaire":
-        r = r1 + (r2 - r1) * t
-    elif profil == "exponentiel":
-        r = r1 * (r2 / r1) ** t
-    elif profil == "cosinus":
-        r = r1 + (r2 - r1) * (1 - np.cos(np.pi * t)) / 2
-    else:
+    fonctions = {"lineaire": linear_transition,
+                 "exponentiel": exponential_transition,
+                 "cosinus": cosine_transition}
+    if profil not in fonctions:
         raise ValueError(f"Profil inconnu : {profil}")
-    z = np.concatenate(([-GUIDE], t * longueur, [longueur + GUIDE]))
+    zt = np.linspace(0, longueur, 60)
+    r = fonctions[profil](zt, r1, r2, longueur)
+    z = np.concatenate(([-GUIDE], zt, [longueur + GUIDE]))
     return z, np.concatenate(([r1], r, [r2]))
-
 
 def figure_3d(r1, r2, longueur, profil, coupe=True):
     z, r = profil_rayon(r1, r2, longueur, profil)

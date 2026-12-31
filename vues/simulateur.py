@@ -41,13 +41,31 @@ afficher_cartes({"S11 (dB)": s11, "S21 (dB)": s21,
                  "Puissance transmise": p_trans})
 
 st.subheader("Grandeurs modales")
-st.info("En attente des fonctions de la personne 2.")
-st.markdown("""
-| Grandeur | Guide 1 | Guide 2 |
-|---|---|---|
-| Fréquence de coupure TE11 | — | — |
-| Constante de phase β | — | — |
-| Longueur d'onde guidée | — | — |
-| Impédance modale TE | — | — |
-| Régime de propagation | — | — |
-""")
+
+try:
+    from physics import (cutoff_frequency, beta, guided_wavelength,
+                         impedance_te, is_monimode)
+
+    f = p["f_GHz"] * 1e9  # Hz
+
+    def colonne(r_mm):
+        r = r_mm * 1e-3  # m
+        fc = f"{cutoff_frequency(r) / 1e9:.2f} GHz"
+        if f <= cutoff_frequency(r):
+            return [fc, "—", "—", "—", "Évanescent (sous la coupure)"]
+        regime = "Monomode" if is_monimode(f, r) else "Multimode"
+        return [fc,
+                f"{beta(f, r):.2f} rad/m",
+                f"{guided_wavelength(f, r) * 1000:.2f} mm",
+                f"{impedance_te(f, r):.1f} Ω",
+                regime]
+
+    st.table({
+        "Grandeur": ["Fréquence de coupure TE11", "Constante de phase β",
+                     "Longueur d'onde guidée", "Impédance modale TE",
+                     "Régime de propagation"],
+        "Guide 1": colonne(p["r1_mm"]),
+        "Guide 2": colonne(p["r2_mm"]),
+    })
+except Exception as erreur:
+    st.error(f"Grandeurs modales indisponibles : {erreur}")
